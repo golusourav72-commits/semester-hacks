@@ -14,6 +14,24 @@ app.get("/health", async (req, res) => {
   }
 });
 
+app.get("/semesters/:number/subjects", async (req, res) => {
+  const number = req.params.number;
+
+  try {
+    const result = await pool.query(
+      `SELECT semesters.number, subjects.name
+       FROM semesters
+       JOIN subjects ON subjects.semester_id = semesters.id
+       WHERE semesters.number = $1`,
+      [number]
+    );
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ status: "error" });
+  }
+});
 app.listen(process.env.PORT, () => {
   console.log("Server running on port " + process.env.PORT);
 });
+
